@@ -1,0 +1,182 @@
+import { useState } from 'react';
+import { ArrowLeft, Send, Bot, User, Sparkles, ShieldAlert, RotateCcw } from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+interface Message {
+  id: number;
+  sender: 'ai' | 'user';
+  text: string;
+  time: string;
+}
+
+const INITIAL_MESSAGES: Message[] = [
+  {
+    id: 1,
+    sender: 'ai',
+    text: "Hello! I'm Cura AI. Please describe your symptoms or how you're feeling today, and I'll help analyze your condition.",
+    time: '10:00 AM',
+  },
+];
+
+const SUGGESTIONS = ['Fever & Headaches', 'Chest Tightness', 'Skin Rash', 'Persistent Cough'];
+
+// Dynamic conversational engine for natural, flowing dialogue
+const generateDynamicResponse = (query: string): string => {
+  const q = query.toLowerCase();
+  
+  if (q.includes('fever') || q.includes('headache') || q.includes('temperature')) {
+    return "Fever and headaches often go hand in hand when your body is fighting off something like a viral infection or dehydration. How high is your temperature running, and how many days have you been feeling this way?";
+  } else if (q.includes('chest') || q.includes('tightness') || q.includes('pain')) {
+    return "⚠️ Chest tightness is something we should take very seriously. Does the tightness feel sharp or pressure-like, and does it spread to your arm, jaw, or back? If you are having trouble breathing, please seek emergency medical attention right away.";
+  } else if (q.includes('rash') || q.includes('skin') || q.includes('itch')) {
+    return "Skin issues can be triggered by anything from allergies to contact irritants. Is the area itchy, raised, or spreading quickly? Have you tried applying any creams or noticed any other symptoms like swelling?";
+  } else if (q.includes('cough') || q.includes('throat') || q.includes('cold')) {
+    return "A persistent cough or throat irritation can be exhausting. Is it a dry cough, or are you bringing up any mucus? Let me know if you've had any shortness of breath alongside it.";
+  } else if (q.includes('dehydrated') || q.includes('water') || q.includes('thirsty')) {
+    return "Dehydration can cause fatigue, dizziness, and headaches. Have you been able to keep fluids down? Try sipping water or an electrolyte solution slowly, and let me know if you feel dizzy when standing up.";
+  }
+  
+  return `I understand you're dealing with "${query}". To help me narrow things down, could you tell me how long these symptoms have lasted and if anything makes them better or worse? I'm here to help guide you toward the right care.`;
+};
+
+export default function CuraAI() {
+  const [messages, setMessages] = useState<Message[]>(INITIAL_MESSAGES);
+  const [input, setInput] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+
+  const handleSend = async (textToSend?: string) => {
+    const query = textToSend || input;
+    if (!query.trim() || isTyping) return;
+
+    const userMsg: Message = {
+      id: Date.now(),
+      sender: 'user',
+      text: query,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+
+    setMessages((prev) => [...prev, userMsg]);
+    if (!textToSend) setInput('');
+    setIsTyping(true);
+
+    // Simulate natural AI thinking delay
+    setTimeout(() => {
+      const aiReply = generateDynamicResponse(query);
+      const aiMsg: Message = {
+        id: Date.now() + 1,
+        sender: 'ai',
+        text: aiReply,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+      setMessages((prev) => [...prev, aiMsg]);
+      setIsTyping(false);
+    }, 900);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100 flex items-center justify-center p-0 sm:p-4">
+      <div className="w-full max-w-md bg-white min-h-screen sm:min-h-[844px] sm:rounded-[36px] shadow-2xl relative overflow-hidden flex flex-col justify-between">
+        
+        {/* Top Header */}
+        <div className="bg-white p-5 pt-7 pb-4 flex justify-between items-center border-b border-slate-100 shadow-sm z-10">
+          <Link to="/patient-dashboard" className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200">
+            <ArrowLeft size={18} />
+          </Link>
+          <div className="text-center">
+            <div className="flex items-center gap-1.5 justify-center">
+              <Sparkles size={16} className="text-teal-600" />
+              <h1 className="text-sm font-bold text-slate-900">Cura AI Triage</h1>
+            </div>
+            <p className="text-[10px] text-teal-600 font-medium">Online • Instant Medical Analysis</p>
+          </div>
+          <button onClick={() => setMessages(INITIAL_MESSAGES)} className="text-slate-400 hover:text-slate-600 p-1">
+            <RotateCcw size={18} />
+          </button>
+        </div>
+
+        {/* Disclaimer Banner */}
+        <div className="bg-amber-50 border-b border-amber-100 px-4 py-2 flex items-center gap-2 text-[10px] text-amber-800">
+          <ShieldAlert size={14} className="shrink-0 text-amber-600" />
+          <span>Cura AI provides informational guidance only. For medical emergencies, contact local emergency services immediately.</span>
+        </div>
+
+        {/* Chat Feed */}
+        <div className="flex-1 p-4 space-y-4 overflow-y-auto bg-slate-50/50">
+          {messages.map((msg) => (
+            <div
+              key={msg.id}
+              className={`flex gap-2.5 max-w-[85%] ${msg.sender === 'user' ? 'ml-auto flex-row-reverse' : ''}`}
+            >
+              <div
+                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                  msg.sender === 'user' ? 'bg-teal-600 text-white' : 'bg-teal-100 text-teal-700'
+                }`}
+              >
+                {msg.sender === 'user' ? <User size={16} /> : <Bot size={16} />}
+              </div>
+              <div>
+                <div
+                  className={`p-3.5 rounded-2xl text-xs leading-relaxed ${
+                    msg.sender === 'user'
+                      ? 'bg-teal-600 text-white rounded-tr-none'
+                      : 'bg-white border border-slate-200/80 text-slate-800 rounded-tl-none shadow-sm'
+                  }`}
+                >
+                  {msg.text}
+                </div>
+                <p className={`text-[9px] text-slate-400 mt-1 ${msg.sender === 'user' ? 'text-right' : 'text-left'}`}>
+                  {msg.time}
+                </p>
+              </div>
+            </div>
+          ))}
+
+          {isTyping && (
+            <div className="flex gap-2.5 max-w-[85%]">
+              <div className="w-8 h-8 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+                <Bot size={16} />
+              </div>
+              <div className="bg-white border border-slate-200/80 p-3.5 rounded-2xl rounded-tl-none text-xs text-slate-400 flex items-center gap-1">
+                <span className="w-1.5 h-1.5 bg-teal-500 rounded-full animate-bounce" />
+                <span className="w-1.5 h-1.5 bg-teal-500 rounded-full animate-bounce delay-150" />
+                <span className="w-1.5 h-1.5 bg-teal-500 rounded-full animate-bounce delay-300" />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Quick Suggestion Chips */}
+        <div className="px-4 py-2 bg-white border-t border-slate-100 flex gap-2 overflow-x-auto no-scrollbar">
+          {SUGGESTIONS.map((symptom) => (
+            <button
+              key={symptom}
+              onClick={() => handleSend(symptom)}
+              className="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-teal-50 hover:text-teal-700 text-slate-600 text-[11px] font-medium whitespace-nowrap transition-colors border border-slate-200/60"
+            >
+              + {symptom}
+            </button>
+          ))}
+        </div>
+
+        {/* Input Bar */}
+        <div className="p-3 bg-white border-t border-slate-100 flex items-center gap-2">
+          <input
+            type="text"
+            placeholder="Type your symptoms here..."
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+            className="flex-1 bg-slate-100 border border-slate-200 rounded-full px-4 py-2.5 text-xs outline-none focus:border-teal-500 focus:bg-white transition-all"
+          />
+          <button
+            onClick={() => handleSend()}
+            className="w-10 h-10 rounded-full bg-teal-600 hover:bg-teal-700 text-white flex items-center justify-center transition-all shrink-0 shadow-md shadow-teal-600/20"
+          >
+            <Send size={16} />
+          </button>
+        </div>
+
+      </div>
+    </div>
+  );
+}

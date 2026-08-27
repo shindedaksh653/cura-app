@@ -1,0 +1,239 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Heart, Activity, Thermometer, Droplet, ShieldAlert, Edit2, Save, Check, LogOut, Mail, ShieldCheck } from 'lucide-react';
+
+interface Vitals {
+  bloodPressure: string;
+  heartRate: number;
+  temperature: number;
+  bloodSugar: number;
+}
+
+export default function PatientProfile() {
+  const navigate = useNavigate();
+  const [isEditing, setIsEditing] = useState(false);
+  const [savedSuccess, setSavedSuccess] = useState(false);
+
+  // Google User Session State (can be initialized from localStorage or context)
+  const [googleUser] = useState({
+    name: 'Aarav Sharma',
+    email: 'aarav.sharma@gmail.com',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+  });
+
+  const [profile, setProfile] = useState({
+    age: 28,
+    gender: 'Male',
+    bloodGroup: 'O+',
+    height: '178 cm',
+    weight: '72 kg',
+    allergies: 'Penicillin, Peanuts',
+    emergencyContact: '+91 98765 43210 (Sister)',
+  });
+
+  const [vitals] = useState<Vitals>({
+    bloodPressure: '120/80',
+    heartRate: 72,
+    temperature: 98.6,
+    bloodSugar: 95,
+  });
+
+  const handleSave = () => {
+    setIsEditing(false);
+    setSavedSuccess(true);
+    setTimeout(() => setSavedSuccess(false), 2000);
+  };
+
+  const handleLogout = () => {
+    // Clear Google OAuth tokens / local session storage
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('user');
+    // Redirect to login screen
+    navigate('/login');
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100 flex items-center justify-center p-0 sm:p-4">
+      <div className="w-full max-w-md bg-white min-h-screen sm:min-h-[844px] sm:rounded-[36px] shadow-2xl relative overflow-hidden flex flex-col justify-between">
+        
+        {/* Header */}
+        <div>
+          <div className="p-5 pt-7 pb-4 flex justify-between items-center border-b border-slate-100">
+            <Link to="/patient-dashboard" className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200">
+              <ArrowLeft size={18} />
+            </Link>
+            <h1 className="text-sm font-bold text-slate-900">Health Profile & Vitals</h1>
+            <button
+              onClick={() => (isEditing ? handleSave() : setIsEditing(true))}
+              className="w-9 h-9 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center hover:bg-teal-100"
+            >
+              {isEditing ? <Save size={16} /> : <Edit2 size={16} />}
+            </button>
+          </div>
+
+          <div className="p-5 space-y-5">
+            {savedSuccess && (
+              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs flex items-center gap-2">
+                <Check size={16} className="text-emerald-600" />
+                <span>Profile updated successfully!</span>
+              </div>
+            )}
+
+            {/* Google Account & Avatar Header Card */}
+            <div className="flex items-center gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-100 relative">
+              <div className="relative shrink-0">
+                <img src={googleUser.avatar} alt={googleUser.name} className="w-16 h-16 rounded-2xl object-cover border-2 border-teal-500 shadow-md" />
+                <div className="absolute -bottom-1 -right-1 bg-teal-600 text-white p-0.5 rounded-full text-[10px]" title="Google Verified">
+                  <ShieldCheck size={12} />
+                </div>
+              </div>
+              <div className="flex-1 min-w-0">
+                <h2 className="text-sm font-bold text-slate-900 truncate">{googleUser.name}</h2>
+                <p className="text-[10px] text-slate-500 flex items-center gap-1 mt-0.5 truncate">
+                  <Mail size={11} className="text-teal-600 shrink-0" /> {googleUser.email}
+                </p>
+                <div className="flex items-center gap-2 mt-2">
+                  <span className="px-2 py-0.5 bg-rose-50 border border-rose-100 text-rose-600 font-extrabold text-[9px] rounded-md">
+                    Blood: {profile.bloodGroup}
+                  </span>
+                  <span className="px-2 py-0.5 bg-teal-50 border border-teal-100 text-teal-700 font-bold text-[9px] rounded-md">
+                    {profile.age} yrs • {profile.gender}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Daily Vitals Grid */}
+            <div className="space-y-2">
+              <h3 className="text-xs font-bold text-slate-900">Live Health Vitals</h3>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="p-3 bg-rose-50/60 border border-rose-100 rounded-2xl space-y-1">
+                  <div className="flex items-center justify-between text-rose-600">
+                    <Heart size={16} />
+                    <span className="text-[9px] font-extrabold bg-rose-100 px-1.5 py-0.5 rounded">BPM</span>
+                  </div>
+                  <p className="text-base font-black text-slate-900">{vitals.heartRate} <span className="text-[10px] font-normal text-slate-500">bpm</span></p>
+                  <p className="text-[9px] text-slate-500">Heart Rate</p>
+                </div>
+
+                <div className="p-3 bg-blue-50/60 border border-blue-100 rounded-2xl space-y-1">
+                  <div className="flex items-center justify-between text-blue-600">
+                    <Activity size={16} />
+                    <span className="text-[9px] font-extrabold bg-blue-100 px-1.5 py-0.5 rounded">mmHg</span>
+                  </div>
+                  <p className="text-base font-black text-slate-900">{vitals.bloodPressure}</p>
+                  <p className="text-[9px] text-slate-500">Blood Pressure</p>
+                </div>
+
+                <div className="p-3 bg-amber-50/60 border border-amber-100 rounded-2xl space-y-1">
+                  <div className="flex items-center justify-between text-amber-600">
+                    <Thermometer size={16} />
+                    <span className="text-[9px] font-extrabold bg-amber-100 px-1.5 py-0.5 rounded">°F</span>
+                  </div>
+                  <p className="text-base font-black text-slate-900">{vitals.temperature}°</p>
+                  <p className="text-[9px] text-slate-500">Body Temp</p>
+                </div>
+
+                <div className="p-3 bg-emerald-50/60 border border-emerald-100 rounded-2xl space-y-1">
+                  <div className="flex items-center justify-between text-emerald-600">
+                    <Droplet size={16} />
+                    <span className="text-[9px] font-extrabold bg-emerald-100 px-1.5 py-0.5 rounded">mg/dL</span>
+                  </div>
+                  <p className="text-base font-black text-slate-900">{vitals.bloodSugar}</p>
+                  <p className="text-[9px] text-slate-500">Blood Glucose</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Editable Information Fields */}
+            <div className="space-y-3">
+              <h3 className="text-xs font-bold text-slate-900">Personal Details</h3>
+
+              <div className="space-y-2 text-xs">
+                <div>
+                  <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Known Allergies</label>
+                  {isEditing ? (
+                    <input
+                      type="text"
+                      value={profile.allergies}
+                      onChange={(e) => setProfile({ ...profile, allergies: e.target.value })}
+                      className="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-teal-500"
+                    />
+                  ) : (
+                    <p className="p-2.5 bg-slate-50 rounded-xl border border-slate-100 font-semibold text-slate-800 flex items-center gap-1.5">
+                      <ShieldAlert size={14} className="text-amber-500 shrink-0" />
+                      <span>{profile.allergies}</span>
+                    </p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Height</label>
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={profile.height}
+                        onChange={(e) => setProfile({ ...profile, height: e.target.value })}
+                        className="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-teal-500"
+                      />
+                    ) : (
+                      <p className="p-2.5 bg-slate-50 rounded-xl border border-slate-100 font-semibold text-slate-800">{profile.height}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Weight</label>
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={profile.weight}
+                        onChange={(e) => setProfile({ ...profile, weight: e.target.value })}
+                        className="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-teal-500"
+                      />
+                    ) : (
+                      <p className="p-2.5 bg-slate-50 rounded-xl border border-slate-100 font-semibold text-slate-800">{profile.weight}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[10px] text-slate-400 font-semibold block mb-0.5">Emergency Contact</label>
+                  {isEditing ? (
+                    <input
+                      type="text"
+                      value={profile.emergencyContact}
+                      onChange={(e) => setProfile({ ...profile, emergencyContact: e.target.value })}
+                      className="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-teal-500"
+                    />
+                  ) : (
+                    <p className="p-2.5 bg-slate-50 rounded-xl border border-slate-100 font-semibold text-slate-800">{profile.emergencyContact}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        {/* Action Buttons (Save/Edit & Google Logout) */}
+        <div className="p-4 border-t border-slate-100 bg-white space-y-2">
+          <button
+            onClick={() => (isEditing ? handleSave() : setIsEditing(true))}
+            className="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-colors"
+          >
+            {isEditing ? 'Save Health Profile' : 'Edit Profile Information'}
+          </button>
+          
+          <button
+            onClick={handleLogout}
+            className="w-full py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs border border-rose-100 flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <LogOut size={14} />
+            <span>Log Out from Google Account</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  );
+}
