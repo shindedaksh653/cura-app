@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Heart, Activity, Thermometer, Droplet, ShieldAlert, Edit2, Save, Check, LogOut, Mail, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Heart, Activity, Thermometer, Droplet, ShieldAlert, Edit2, Save, Check, LogOut, Mail, ShieldCheck, Calculator } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 interface Vitals {
@@ -43,6 +43,29 @@ export default function PatientProfile() {
     logout();
     navigate('/login');
   };
+
+  // --- New Added Feature Helper: Calculate BMI dynamically from height and weight ---
+  const calculateBMI = () => {
+    const hMeters = parseFloat(profile.height) / 100;
+    const wKg = parseFloat(profile.weight);
+    if (!hMeters || !wKg || hMeters === 0) return { value: 'N/A', status: 'Unknown', color: 'text-slate-500 bg-slate-50' };
+    const bmi = wKg / (hMeters * hMeters);
+    let status = 'Normal';
+    let color = 'text-emerald-700 bg-emerald-50 border-emerald-100';
+    if (bmi < 18.5) {
+      status = 'Underweight';
+      color = 'text-amber-700 bg-amber-50 border-amber-100';
+    } else if (bmi >= 25 && bmi < 30) {
+      status = 'Overweight';
+      color = 'text-orange-700 bg-orange-50 border-orange-100';
+    } else if (bmi >= 30) {
+      status = 'Obese';
+      color = 'text-rose-700 bg-rose-50 border-rose-100';
+    }
+    return { value: bmi.toFixed(1), status, color };
+  };
+
+  const bmiData = calculateBMI();
 
   return (
     <div className="min-h-screen bg-slate-100 flex items-center justify-center p-0 sm:p-4">
@@ -140,6 +163,24 @@ export default function PatientProfile() {
                   <p className="text-base font-black text-slate-900">{vitals.bloodSugar}</p>
                   <p className="text-[9px] text-slate-500">Blood Glucose</p>
                 </div>
+              </div>
+            </div>
+
+            {/* --- NEW ADDED FEATURE: Interactive BMI Summary Card --- */}
+            <div className="p-3.5 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-between shadow-xs">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold">
+                  <Calculator size={18} />
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-900">Body Mass Index (BMI)</h4>
+                  <p className="text-[10px] text-slate-500">Calculated from height & weight</p>
+                </div>
+              </div>
+              <div className="text-right">
+                <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${bmiData.color}`}>
+                  {bmiData.value} ({bmiData.status})
+                </span>
               </div>
             </div>
 
