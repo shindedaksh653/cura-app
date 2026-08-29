@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { auth } from '../firebase';
+import { useApp } from '../context/AppContext';
+
 export default function Login() {
   const [role, setRole] = useState<'patient' | 'doctor'>('patient');
   const [email, setEmail] = useState('');
@@ -9,6 +11,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { t } = useApp();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -16,7 +19,30 @@ export default function Login() {
     setLoading(true);
 
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      // Check if email is verified
+      if (!user.emailVerified) {
+        await signOut(auth);
+        setError('Please verify your email address before logging in. Check your inbox for the confirmation link.');
+        setLoading(false);
+        return;
+      }
+
+      // Extract name from Firebase auth or fallback to email prefix capitalized
+      const displayName = user.displayName || email.split('@')[0].replace('.', ' ');
+      const capitalizedName = displayName.replace(/\b\w/g, (l) => l.toUpperCase());
+
+      // Save user profile details for dynamic initials and views
+      const userProfile = {
+        name: capitalizedName,
+        email: user.email,
+        phone: user.phoneNumber || '+91 98765 43210',
+        location: 'Nagpur, India',
+      };
+      localStorage.setItem('cura_user', JSON.stringify(userProfile));
+
       // Redirect based on selected role
       if (role === 'doctor') {
         navigate('/doctor-dashboard');
@@ -36,8 +62,8 @@ export default function Login() {
         <div>
           {/* Header */}
           <div className="mt-6 mb-6">
-            <h1 className="text-2xl font-bold text-gray-900 mb-1">Welcome Back 👋</h1>
-            <p className="text-gray-400 text-sm">Login to continue to CURA</p>
+            <h1 className="text-2xl font-bold text-gray-900 mb-1">{t('welcomeBack')}</h1>
+            <p className="text-gray-400 text-sm">{t('loginSubtitle')}</p>
           </div>
 
           {/* Error Message */}
@@ -56,7 +82,7 @@ export default function Login() {
                 role === 'patient' ? 'bg-white text-teal-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
               }`}
             >
-              Patient
+              {t('patientRole')}
             </button>
             <button 
               type="button"
@@ -65,17 +91,17 @@ export default function Login() {
                 role === 'doctor' ? 'bg-white text-teal-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'
               }`}
             >
-              Doctor
+              {t('doctorRole')}
             </button>
           </div>
 
           {/* Inputs */}
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Email Address</label>
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">{t('emailAddress')}</label>
               <input 
                 type="email" 
-                placeholder="Enter your email" 
+                placeholder={t('enterEmailPlaceholder')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -83,10 +109,10 @@ export default function Login() {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Password</label>
+              <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">{t('passwordLabel')}</label>
               <input 
                 type="password" 
-                placeholder="Enter your password" 
+                placeholder={t('enterPasswordPlaceholder')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -94,7 +120,7 @@ export default function Login() {
               />
             </div>
             <div className="text-right">
-              <button type="button" className="text-teal-600 text-xs font-medium hover:underline">Forgot Password?</button>
+              <button type="button" className="text-teal-600 text-xs font-medium hover:underline">{t('forgotPassword')}</button>
             </div>
 
             {/* Submit Button */}
@@ -104,14 +130,14 @@ export default function Login() {
                 disabled={loading}
                 className="w-full bg-teal-600 text-white font-semibold py-3.5 rounded-full hover:bg-teal-700 transition-all shadow-md shadow-teal-500/20 text-sm disabled:opacity-50"
               >
-                {loading ? 'Logging in...' : 'Login'}
+                {loading ? t('loggingIn') : t('login')}
               </button>
             </div>
           </form>
 
           {/* Social Icons */}
           <div className="mt-8 text-center">
-            <p className="text-gray-400 text-xs mb-4">or continue with</p>
+            <p className="text-gray-400 text-xs mb-4">{t('orContinueWith')}</p>
             <div className="flex justify-center gap-4">
               <button type="button" className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center font-bold text-gray-600 hover:bg-gray-50 text-sm">G</button>
               <button type="button" className="w-10 h-10 rounded-full border border-gray-200 flex items-center justify-center font-bold text-gray-600 hover:bg-gray-50 text-sm">🍎</button>
@@ -122,7 +148,7 @@ export default function Login() {
 
         {/* Footer Link */}
         <p className="text-center text-xs text-gray-500 my-4">
-          Don't have an account? <Link to="/register" className="text-teal-600 font-semibold hover:underline">Register</Link>
+          {t('dontHaveAccount')} <Link to="/register" className="text-teal-600 font-semibold hover:underline">{t('register')}</Link>
         </p>
       </div>
     </div>

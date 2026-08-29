@@ -1,9 +1,29 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { HeartPulse, Menu, X, Bot, UserSearch, ShieldCheck, PhoneCall, Star, Users, ArrowRight, Activity, CalendarCheck, PlusCircle } from 'lucide-react';
 
 export default function Landing() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
+
+  // Auto-redirect if already logged in via localStorage
+  useEffect(() => {
+    const savedUser = localStorage.getItem('cura_user');
+    if (savedUser) {
+      navigate('/patient-dashboard', { replace: true });
+    }
+  }, [navigate]);
+
+  // Helper function to check auth or force registration prompt
+  const handleProtectedNav = (e: React.MouseEvent, path: string) => {
+    e.preventDefault();
+    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true'; 
+    if (!isLoggedIn) {
+      navigate('/register');
+    } else {
+      navigate(path);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between selection:bg-teal-500 selection:text-white">
@@ -25,15 +45,15 @@ export default function Landing() {
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600">
           <Link to="/" className="text-teal-600 hover:text-teal-700 transition-colors">Home</Link>
-          <Link to="/doctors" className="hover:text-teal-600 transition-colors">Find Doctors</Link>
-          <Link to="/patient-dashboard" className="hover:text-teal-600 transition-colors">Patient Portal</Link>
-          <Link to="/doctor-dashboard" className="hover:text-teal-600 transition-colors">Doctor Portal</Link>
+          <a href="/doctors" onClick={(e) => handleProtectedNav(e, '/doctors')} className="hover:text-teal-600 transition-colors cursor-pointer">Find Doctors</a>
+          <a href="/patient-dashboard" onClick={(e) => handleProtectedNav(e, '/patient-dashboard')} className="hover:text-teal-600 transition-colors cursor-pointer">Patient Portal</a>
+          <a href="/doctor-dashboard" onClick={(e) => handleProtectedNav(e, '/doctor-dashboard')} className="hover:text-teal-600 transition-colors cursor-pointer">Doctor Portal</a>
         </nav>
 
         {/* Desktop CTA Buttons */}
         <div className="hidden md:flex items-center gap-3">
           <Link to="/login" className="px-4 py-2 text-sm font-semibold text-slate-700 hover:text-teal-600 transition-colors">
-            Log in
+            Login
           </Link>
           <Link to="/register" className="px-4 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-md shadow-teal-600/20 transition-all">
             Get Started
@@ -55,9 +75,9 @@ export default function Landing() {
         <div className="md:hidden bg-white border-b border-slate-100 px-6 py-4 flex flex-col gap-3 shadow-lg">
           <Link to="/login" className="py-2 text-slate-600 font-medium hover:text-teal-600 text-sm">Login</Link>
           <Link to="/register" className="py-2 text-slate-600 font-medium hover:text-teal-600 text-sm">Register</Link>
-          <Link to="/doctors" className="py-2 text-slate-600 font-medium hover:text-teal-600 text-sm">Find Doctors</Link>
-          <Link to="/patient-dashboard" className="py-2 text-slate-600 font-medium hover:text-teal-600 text-sm">Patient Dashboard</Link>
-          <Link to="/doctor-dashboard" className="py-2 text-slate-600 font-medium hover:text-teal-600 text-sm">Doctor Dashboard</Link>
+          <a href="/doctors" onClick={(e) => handleProtectedNav(e, '/doctors')} className="py-2 text-slate-600 font-medium hover:text-teal-600 text-sm cursor-pointer">Find Doctors</a>
+          <a href="/patient-dashboard" onClick={(e) => handleProtectedNav(e, '/patient-dashboard')} className="py-2 text-slate-600 font-medium hover:text-teal-600 text-sm cursor-pointer">Patient Portal</a>
+          <a href="/doctor-dashboard" onClick={(e) => handleProtectedNav(e, '/doctor-dashboard')} className="py-2 text-slate-600 font-medium hover:text-teal-600 text-sm cursor-pointer">Doctor Portal</a>
         </div>
       )}
 
@@ -75,12 +95,12 @@ export default function Landing() {
             </span>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
-              Your health, <br />
-              <span className="text-teal-600">looked after.</span>
+              Your Health, Intelligently <br />
+              <span className="text-teal-600">Looked After.</span>
             </h1>
 
             <p className="text-slate-600 text-base sm:text-lg max-w-xl mx-auto sm:mx-0 leading-relaxed">
-              Complete healthcare management for you and your family. Analyze symptoms with Cura AI, book verified specialists, and secure your medical history.
+              Experience the future of healthcare with instant AI triage, secure encrypted health records, and top specialist doctors right at your fingertips.
             </p>
 
             {/* Action Buttons */}
@@ -92,12 +112,13 @@ export default function Landing() {
                 <span>Get Started</span>
                 <ArrowRight size={18} />
               </Link>
-              <Link
-                to="/patient-dashboard"
-                className="w-full sm:w-auto bg-white hover:bg-slate-100 text-slate-700 font-semibold py-3.5 px-7 rounded-2xl border border-slate-200 flex items-center justify-center gap-2 transition-all text-sm shadow-sm"
+              <a
+                href="/patient-dashboard"
+                onClick={(e) => handleProtectedNav(e, '/patient-dashboard')}
+                className="w-full sm:w-auto bg-white hover:bg-slate-100 text-slate-700 font-semibold py-3.5 px-7 rounded-2xl border border-slate-200 flex items-center justify-center gap-2 transition-all text-sm shadow-sm cursor-pointer"
               >
                 <span>Explore Cura AI</span>
-              </Link>
+              </a>
             </div>
 
             {/* Stats Badge */}
@@ -107,7 +128,7 @@ export default function Landing() {
                   <Users size={20} />
                 </div>
                 <div className="text-left">
-                  <p className="text-xs text-slate-500 font-medium">Trusted by</p>
+                  <p className="text-xs text-slate-500 font-medium">Trusted By</p>
                   <p className="text-sm font-bold text-slate-900">50K+ Users</p>
                 </div>
               </div>
@@ -144,8 +165,8 @@ export default function Landing() {
                 </div>
 
                 <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-100 text-xs text-slate-700 space-y-1">
-                  <p className="font-semibold text-slate-900">Triage Summary</p>
-                  <p className="text-slate-600">Based on your input, we suggest booking a consultation with a General Physician today.</p>
+                  <p className="font-semibold text-slate-900">AI Triage Summary: Mild headache & fatigue detected.</p>
+                  <p className="text-slate-600">Recommended: Hydration & virtual consultation with a General Physician.</p>
                 </div>
 
                 <div className="space-y-2">
@@ -179,34 +200,34 @@ export default function Landing() {
         {/* Features Responsive Grid */}
         <div className="space-y-6">
           <div className="text-center sm:text-left space-y-1">
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Our Platform Features</h2>
-            <p className="text-sm text-slate-500">Comprehensive services built for mobile and desktop screens</p>
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Platform Features</h2>
+            <p className="text-sm text-slate-500">Comprehensive tools designed for your wellness journey.</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             
-            <Link to="/patient-dashboard" className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-teal-300 transition-all group">
+            <a href="/patient-dashboard" onClick={(e) => handleProtectedNav(e, '/patient-dashboard')} className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-teal-300 transition-all group cursor-pointer">
               <div className="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center mb-4 group-hover:bg-teal-600 group-hover:text-white transition-colors">
                 <Bot size={24} />
               </div>
-              <h3 className="font-bold text-sm text-slate-900">Cura AI</h3>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">Instant AI symptom assessment and intelligent triage recommendations.</p>
-            </Link>
+              <h3 className="font-bold text-sm text-slate-900">Cura AI Assistant</h3>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">Real-time intelligent symptom analysis and medical triage assistance.</p>
+            </a>
 
-            <Link to="/doctors" className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-teal-300 transition-all group">
+            <a href="/doctors" onClick={(e) => handleProtectedNav(e, '/doctors')} className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-teal-300 transition-all group cursor-pointer">
               <div className="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center mb-4 group-hover:bg-teal-600 group-hover:text-white transition-colors">
                 <UserSearch size={24} />
               </div>
-              <h3 className="font-bold text-sm text-slate-900">Find Doctors</h3>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">Search top-rated specialists, compare fees, and reserve time slots instantly.</p>
-            </Link>
+              <h3 className="font-bold text-sm text-slate-900">Find Specialist Doctors</h3>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">Browse top-rated physicians, cardiologists, and pediatricians near you.</p>
+            </a>
 
-            <div className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-teal-300 transition-all group cursor-pointer">
+            <div onClick={(e) => handleProtectedNav(e, '/health-vault')} className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-teal-300 transition-all group cursor-pointer">
               <div className="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center mb-4 group-hover:bg-teal-600 group-hover:text-white transition-colors">
                 <ShieldCheck size={24} />
               </div>
-              <h3 className="font-bold text-sm text-slate-900">Health Vault</h3>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">Store prescriptions, lab results, and patient history with encrypted security.</p>
+              <h3 className="font-bold text-sm text-slate-900">Encrypted Health Vault</h3>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">Store your medical prescriptions and lab reports securely with AES-256 encryption.</p>
             </div>
 
             <div className="p-5 bg-rose-50/80 border border-rose-100 rounded-2xl shadow-sm hover:shadow-md hover:border-rose-300 transition-all group cursor-pointer">
@@ -214,7 +235,7 @@ export default function Landing() {
                 <PhoneCall size={24} />
               </div>
               <h3 className="font-bold text-sm text-rose-950">SOS Emergency</h3>
-              <p className="text-xs text-rose-600 font-medium mt-1 leading-relaxed">Immediate contact links to emergency lines and primary contacts.</p>
+              <p className="text-xs text-rose-600 font-medium mt-1 leading-relaxed">Instant ambulance dispatch and emergency helpline integration.</p>
             </div>
 
           </div>

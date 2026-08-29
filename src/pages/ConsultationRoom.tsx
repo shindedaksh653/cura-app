@@ -36,33 +36,65 @@ export default function ConsultationRoom() {
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
 
   useEffect(() => {
+    let currentStream: MediaStream | null = null;
+
     async function initCamera() {
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-        setLocalStream(stream);
+        const constraints: MediaStreamConstraints = {
+          video: {
+            facingMode: 'user',
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          },
+          audio: true
+        };
+        currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+        setLocalStream(currentStream);
         if (localVideoRef.current) {
-          localVideoRef.current.srcObject = stream;
+          localVideoRef.current.srcObject = currentStream;
         }
       } catch (err) {
         console.error('Error accessing media devices:', err);
+        alert('Could not access camera or microphone. Please ensure you are visiting via HTTPS, have granted permissions in your browser settings, and are not using an in-app browser.');
       }
     }
     initCamera();
 
     return () => {
-      if (localStream) {
-        localStream.getTracks().forEach(track => track.stop());
+      if (currentStream) {
+        currentStream.getTracks().forEach(track => track.stop());
       }
     };
   }, []);
 
-  const toggleVideo = () => {
-    if (localStream) {
-      localStream.getVideoTracks().forEach(track => {
-        track.enabled = !isVideoOff;
-      });
+  const toggleVideo = async () => {
+    if (isVideoOff) {
+      // Turning video ON: if stream tracks were stopped or lost, re-acquire a fresh stream safely
+      try {
+        const constraints: MediaStreamConstraints = {
+          video: {
+            facingMode: 'user',
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          },
+          audio: true
+        };
+        const newStream = await navigator.mediaDevices.getUserMedia(constraints);
+        setLocalStream(newStream);
+        if (localVideoRef.current) {
+          localVideoRef.current.srcObject = newStream;
+        }
+        setIsVideoOff(false);
+      } catch (err) {
+        console.error('Error restarting camera stream:', err);
+      }
+    } else {
+      // Turning video OFF: stop video tracks cleanly
+      if (localStream) {
+        localStream.getVideoTracks().forEach(track => track.stop());
+      }
+      setIsVideoOff(true);
     }
-    setIsVideoOff(!isVideoOff);
   };
 
   const toggleAudio = () => {

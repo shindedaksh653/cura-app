@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Calendar, Clock, Video, MapPin, Plus, CheckCircle, AlertCircle } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 interface Appointment {
   id: number;
@@ -48,6 +49,7 @@ const INITIAL_APPOINTMENTS: Appointment[] = [
 
 export default function Appointments() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [appointments, setAppointments] = useState<Appointment[]>(INITIAL_APPOINTMENTS);
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming');
   const [showBookModal, setShowBookModal] = useState(false);
@@ -91,7 +93,7 @@ export default function Appointments() {
             <Link to="/patient-dashboard" className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200">
               <ArrowLeft size={18} />
             </Link>
-            <h1 className="text-sm font-bold text-slate-900">My Appointments</h1>
+            <h1 className="text-sm font-bold text-slate-900">{t('appointments')}</h1>
             <button
               onClick={() => setShowBookModal(true)}
               className="w-9 h-9 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center hover:bg-teal-100"

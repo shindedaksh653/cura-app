@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Search, Sparkles, Upload, AlertTriangle, Heart, Activity, ChevronRight, Check, PlusCircle, HeartPulse } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import BottomNav from '../components/BottomNav';
+import { useApp } from '../context/AppContext';
 
 export default function PatientDashboard() {
   const [medicineTaken, setMedicineTaken] = useState(false);
+  const { currentUser, getInitials } = useApp();
   const navigate = useNavigate();
 
   return (
@@ -22,25 +24,31 @@ export default function PatientDashboard() {
             </div>
             <div>
               <span className="text-sm font-black tracking-tight text-slate-900 block leading-none">CURA</span>
-              <span className="text-[8px] font-bold text-teal-600 tracking-widest uppercase">Made for saftey</span>
+              <span className="text-[8px] font-bold text-teal-600 tracking-widest uppercase">Made for safety</span>
             </div>
           </div>
-          <span className="text-[10px] font-semibold bg-teal-50 text-teal-700 px-2.5 py-1 rounded-full border border-teal-100">
-            Secure Portal
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-semibold bg-teal-50 text-teal-700 px-2.5 py-1 rounded-full border border-teal-100">
+              Secure Portal
+            </span>
+          </div>
         </div>
 
         {/* User Greeting Header Section */}
         <div className="bg-white p-5 pt-4 pb-4 rounded-b-3xl shadow-sm flex justify-between items-center">
           <div>
-            <p className="text-gray-400 text-xs font-medium">Good Morning,</p>
-            <h1 className="text-xl font-bold text-gray-900 flex items-center gap-1">
-              Aarav <span className="text-base">👋</span>
+            <p className="text-gray-400 text-xs font-medium">Welcome Back 👋</p>
+            <h1 className="text-xl font-bold text-gray-900 flex items-center gap-1 truncate max-w-[200px]">
+              {currentUser.name} <span className="text-base">👋</span>
             </h1>
           </div>
-          <div className="w-10 h-10 rounded-full bg-teal-100 border-2 border-teal-500 overflow-hidden flex items-center justify-center text-teal-700 font-bold text-sm shadow-sm">
-            A
-          </div>
+          <Link to="/profile" className="w-10 h-10 rounded-full bg-teal-600 border-2 border-teal-500 overflow-hidden flex items-center justify-center text-white font-bold text-xs shadow-sm hover:opacity-95 transition-opacity">
+            {currentUser.avatar ? (
+              <img src={currentUser.avatar} alt={currentUser.name} className="w-full h-full object-cover" />
+            ) : (
+              getInitials(currentUser.name)
+            )}
+          </Link>
         </div>
 
         <div className="p-5 space-y-5">
@@ -71,7 +79,7 @@ export default function PatientDashboard() {
             </div>
           </div>
 
-          {/* Quick Actions (4 Columns) */}
+          {/* Quick Actions */}
           <div>
             <h2 className="text-sm font-semibold text-gray-800 mb-2">Quick Actions</h2>
             <div className="grid grid-cols-4 gap-3">

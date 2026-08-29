@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, UploadCloud, Camera, RefreshCw, CheckCircle2, ShieldCheck, FileCheck, X, Pill, Sparkles } from 'lucide-react';
 import { db } from '../firebase';
@@ -26,14 +26,22 @@ export default function UploadReport() {
       }
       
       const constraints = {
-        video: { facingMode: front ? 'user' : 'environment' }
+        video: { 
+          facingMode: front ? 'user' : { exact: 'environment' } 
+        }
       };
 
       let newStream;
       try {
         newStream = await navigator.mediaDevices.getUserMedia(constraints);
       } catch {
-        newStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        try {
+          newStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: front ? 'user' : 'environment' }
+          });
+        } catch {
+          newStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        }
       }
 
       setStream(newStream);
@@ -88,7 +96,7 @@ export default function UploadReport() {
     };
   }, [stream]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
       setFileName(file.name);
@@ -106,7 +114,7 @@ export default function UploadReport() {
     }
   };
 
-  const handleUpload = async (e: React.FormEvent) => {
+  const handleUpload = async (e: FormEvent) => {
     e.preventDefault();
     if (!fileBase64) return;
 
@@ -116,7 +124,6 @@ export default function UploadReport() {
       const user = auth.currentUser;
       const userId = user ? user.uid : 'anonymous-user';
 
-      // Save document data and Base64 file string directly to Firestore
       await addDoc(collection(db, "health_vault"), {
         user_id: userId,
         title: fileName,
@@ -146,7 +153,6 @@ export default function UploadReport() {
     <div className="min-h-screen bg-slate-100 flex items-center justify-center p-0 sm:p-4">
       <div className="w-full max-w-md bg-white min-h-screen sm:min-h-[844px] sm:rounded-[36px] shadow-2xl relative overflow-hidden flex flex-col justify-between">
         
-        {/* Header */}
         <div>
           <div className="p-5 pt-7 pb-4 flex justify-between items-center border-b border-slate-100">
             <Link to="/health-vault" className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200">
@@ -164,7 +170,6 @@ export default function UploadReport() {
               </div>
             )}
 
-            {/* Category selection */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-700">Document Category</label>
               <div className="grid grid-cols-3 gap-2">
@@ -185,7 +190,6 @@ export default function UploadReport() {
               </div>
             </div>
 
-            {/* Camera vs Local Storage Options */}
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -210,7 +214,6 @@ export default function UploadReport() {
               </label>
             </div>
 
-            {/* Selected File & Extracted Details */}
             {fileName && (
               <div className="space-y-3 pt-2">
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
@@ -252,7 +255,6 @@ export default function UploadReport() {
           </form>
         </div>
 
-        {/* Live Camera Scanner Overlay */}
         {isCameraActive && (
           <div className="absolute inset-0 bg-slate-950 z-50 flex flex-col justify-between p-4">
             <div className="flex justify-between items-center text-white p-2">
@@ -293,7 +295,6 @@ export default function UploadReport() {
           </div>
         )}
 
-        {/* Footer */}
         <div className="p-4 border-t border-slate-100 bg-white text-center">
           <p className="text-[10px] text-slate-400 flex items-center justify-center gap-1">
             <ShieldCheck size={12} className="text-teal-600" />

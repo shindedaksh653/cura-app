@@ -1,9 +1,10 @@
 import { initializeApp } from "firebase/app";
 import { 
-  getAuth, 
+  initializeAuth,
+  browserLocalPersistence,
   createUserWithEmailAndPassword, 
   signInWithEmailAndPassword, 
-  signOut 
+  signOut
 } from "firebase/auth";
 import { 
   getFirestore, 
@@ -27,7 +28,12 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
+
+// Initialize Auth with explicit local persistence immediately to prevent session drops
+export const auth = initializeAuth(app, {
+  persistence: browserLocalPersistence
+});
+
 export const db = getFirestore(app);
 export const storage = getStorage(app);
 

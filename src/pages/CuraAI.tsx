@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { ArrowLeft, Send, Bot, User, Sparkles, ShieldAlert, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -43,6 +43,16 @@ export default function CuraAI() {
   const [messages, setMessages] = useState<Message[]>(INITIAL_MESSAGES);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, isTyping]);
 
   const handleSend = async (textToSend?: string) => {
     const query = textToSend || input;
@@ -74,11 +84,11 @@ export default function CuraAI() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 flex items-center justify-center p-0 sm:p-4">
-      <div className="w-full max-w-md bg-white min-h-screen sm:min-h-[844px] sm:rounded-[36px] shadow-2xl relative overflow-hidden flex flex-col justify-between">
+    <div className="h-screen bg-slate-100 flex items-center justify-center p-0 sm:p-4 overflow-hidden">
+      <div className="w-full max-w-md bg-white h-screen sm:h-[844px] sm:rounded-[36px] shadow-2xl relative overflow-hidden flex flex-col justify-between">
         
-        {/* Top Header */}
-        <div className="bg-white p-5 pt-7 pb-4 flex justify-between items-center border-b border-slate-100 shadow-sm z-10">
+        {/* Top Header (Fixed) */}
+        <div className="bg-white p-5 pt-7 pb-4 flex justify-between items-center border-b border-slate-100 shadow-sm z-10 shrink-0">
           <Link to="/patient-dashboard" className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200">
             <ArrowLeft size={18} />
           </Link>
@@ -94,14 +104,14 @@ export default function CuraAI() {
           </button>
         </div>
 
-        {/* Disclaimer Banner */}
-        <div className="bg-amber-50 border-b border-amber-100 px-4 py-2 flex items-center gap-2 text-[10px] text-amber-800">
+        {/* Disclaimer Banner (Fixed) */}
+        <div className="bg-amber-50 border-b border-amber-100 px-4 py-2 flex items-center gap-2 text-[10px] text-amber-800 shrink-0">
           <ShieldAlert size={14} className="shrink-0 text-amber-600" />
           <span>Cura AI provides informational guidance only. For medical emergencies, contact local emergency services immediately.</span>
         </div>
 
-        {/* Chat Feed */}
-        <div className="flex-1 p-4 space-y-4 overflow-y-auto bg-slate-50/50">
+        {/* Chat Feed (Scrollable Area Only) */}
+        <div className="flex-1 p-4 space-y-4 overflow-y-auto bg-slate-50/50 min-h-0">
           {messages.map((msg) => (
             <div
               key={msg.id}
@@ -143,10 +153,13 @@ export default function CuraAI() {
               </div>
             </div>
           )}
+
+          {/* Auto-scroll anchor */}
+          <div ref={messagesEndRef} />
         </div>
 
-        {/* Quick Suggestion Chips */}
-        <div className="px-4 py-2 bg-white border-t border-slate-100 flex gap-2 overflow-x-auto no-scrollbar">
+        {/* Quick Suggestion Chips (Fixed) */}
+        <div className="px-4 py-2 bg-white border-t border-slate-100 flex gap-2 overflow-x-auto no-scrollbar shrink-0">
           {SUGGESTIONS.map((symptom) => (
             <button
               key={symptom}
@@ -158,8 +171,8 @@ export default function CuraAI() {
           ))}
         </div>
 
-        {/* Input Bar */}
-        <div className="p-3 bg-white border-t border-slate-100 flex items-center gap-2">
+        {/* Input Bar (Fixed) */}
+        <div className="p-3 bg-white border-t border-slate-100 flex items-center gap-2 shrink-0">
           <input
             type="text"
             placeholder="Type your symptoms here..."

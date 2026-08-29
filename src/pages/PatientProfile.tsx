@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Heart, Activity, Thermometer, Droplet, ShieldAlert, Edit2, Save, Check, LogOut, Mail, ShieldCheck } from 'lucide-react';
+import { useApp } from '../context/AppContext';
 
 interface Vitals {
   bloodPressure: string;
@@ -11,15 +12,9 @@ interface Vitals {
 
 export default function PatientProfile() {
   const navigate = useNavigate();
+  const { currentUser, getInitials, logout } = useApp();
   const [isEditing, setIsEditing] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
-
-  // Google User Session State (can be initialized from localStorage or context)
-  const [googleUser] = useState({
-    name: 'Aarav Sharma',
-    email: 'aarav.sharma@gmail.com',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-  });
 
   const [profile, setProfile] = useState({
     age: 28,
@@ -44,11 +39,8 @@ export default function PatientProfile() {
     setTimeout(() => setSavedSuccess(false), 2000);
   };
 
-  const handleLogout = () => {
-    // Clear Google OAuth tokens / local session storage
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('user');
-    // Redirect to login screen
+  const handleLogoutClick = () => {
+    logout();
     navigate('/login');
   };
 
@@ -79,18 +71,24 @@ export default function PatientProfile() {
               </div>
             )}
 
-            {/* Google Account & Avatar Header Card */}
+            {/* Dynamic Account Card (Supports PFP or Dynamic Initials + Logged-in Email) */}
             <div className="flex items-center gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-100 relative">
               <div className="relative shrink-0">
-                <img src={googleUser.avatar} alt={googleUser.name} className="w-16 h-16 rounded-2xl object-cover border-2 border-teal-500 shadow-md" />
-                <div className="absolute -bottom-1 -right-1 bg-teal-600 text-white p-0.5 rounded-full text-[10px]" title="Google Verified">
+                {currentUser.avatar ? (
+                  <img src={currentUser.avatar} alt={currentUser.name} className="w-16 h-16 rounded-2xl object-cover border-2 border-teal-500 shadow-md" />
+                ) : (
+                  <div className="w-16 h-16 rounded-2xl bg-teal-600 text-white font-bold text-lg flex items-center justify-center border-2 border-teal-500 shadow-md">
+                    {getInitials(currentUser.name)}
+                  </div>
+                )}
+                <div className="absolute -bottom-1 -right-1 bg-teal-600 text-white p-0.5 rounded-full text-[10px]" title="Verified Profile">
                   <ShieldCheck size={12} />
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <h2 className="text-sm font-bold text-slate-900 truncate">{googleUser.name}</h2>
+                <h2 className="text-sm font-bold text-slate-900 truncate">{currentUser.name}</h2>
                 <p className="text-[10px] text-slate-500 flex items-center gap-1 mt-0.5 truncate">
-                  <Mail size={11} className="text-teal-600 shrink-0" /> {googleUser.email}
+                  <Mail size={11} className="text-teal-600 shrink-0" /> {currentUser.email}
                 </p>
                 <div className="flex items-center gap-2 mt-2">
                   <span className="px-2 py-0.5 bg-rose-50 border border-rose-100 text-rose-600 font-extrabold text-[9px] rounded-md">
@@ -215,7 +213,7 @@ export default function PatientProfile() {
           </div>
         </div>
 
-        {/* Action Buttons (Save/Edit & Google Logout) */}
+        {/* Action Buttons */}
         <div className="p-4 border-t border-slate-100 bg-white space-y-2">
           <button
             onClick={() => (isEditing ? handleSave() : setIsEditing(true))}
@@ -225,11 +223,11 @@ export default function PatientProfile() {
           </button>
           
           <button
-            onClick={handleLogout}
+            onClick={handleLogoutClick}
             className="w-full py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs border border-rose-100 flex items-center justify-center gap-1.5 transition-colors"
           >
             <LogOut size={14} />
-            <span>Log Out from Google Account</span>
+            <span>Log Out</span>
           </button>
         </div>
 

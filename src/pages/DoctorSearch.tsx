@@ -74,10 +74,10 @@ export default function DoctorSearch() {
 
   return (
     <div className="min-h-screen bg-slate-100 flex items-center justify-center p-0 sm:p-4">
-      <div className="w-full max-w-md bg-white min-h-screen sm:min-h-[844px] sm:rounded-[36px] shadow-2xl relative overflow-hidden flex flex-col justify-between">
+      <div className="w-full max-w-md bg-white h-screen sm:h-[844px] sm:rounded-[36px] shadow-2xl relative overflow-hidden flex flex-col justify-between">
         
         {/* Top Header & Search Input */}
-        <div className="bg-white sticky top-0 z-20 border-b border-slate-100 shadow-sm">
+        <div className="bg-white sticky top-0 z-20 border-b border-slate-100 shadow-sm shrink-0">
           <div className="p-4 pt-6 flex justify-between items-center">
             <Link to="/patient-dashboard" className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200">
               <ArrowLeft size={18} />
@@ -118,8 +118,8 @@ export default function DoctorSearch() {
           </div>
         </div>
 
-        {/* Doctor List Results */}
-        <div className="flex-1 p-4 space-y-3 overflow-y-auto bg-slate-50/60">
+        {/* Doctor List Results - Scrollable Area Only */}
+        <div className="flex-1 p-4 space-y-3 overflow-y-auto bg-slate-50/60 min-h-0">
           <div className="flex justify-between items-center text-xs text-slate-500 px-1">
             <span>Showing {filteredDoctors.length} Doctors</span>
             <span className="font-semibold text-slate-700">{selectedCategory}</span>
@@ -187,7 +187,7 @@ export default function DoctorSearch() {
         </div>
 
         {/* Bottom Navigation */}
-        <div className="bg-white border-t border-slate-100 py-2.5 px-6 flex justify-between items-center z-10">
+        <div className="bg-white border-t border-slate-100 py-2.5 px-6 flex justify-between items-center z-10 shrink-0">
           <Link to="/patient-dashboard" className="flex flex-col items-center gap-1 text-slate-400 hover:text-teal-600">
             <Home size={18} />
             <span className="text-[9px] font-medium">Home</span>

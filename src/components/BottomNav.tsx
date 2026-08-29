@@ -1,15 +1,17 @@
 import { Home, Calendar, Bot, Pill, User } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function BottomNav() {
   const location = useLocation();
+  const { t } = useLanguage();
 
   const navItems = [
-    { label: 'Home', icon: Home, path: '/patient-dashboard' },
-    { label: 'Appointments', icon: Calendar, path: '/appointments' },
-    { label: 'Cura AI', icon: Bot, path: '/cura-ai', isAi: true },
-    { label: 'Medicines', icon: Pill, path: '/medicines' },
-    { label: 'Profile', icon: User, path: '/profile' },
+    { label: t('home'), icon: Home, path: '/patient-dashboard' },
+    { label: t('appointments'), icon: Calendar, path: '/appointments' },
+    { label: t('curaAi'), icon: Bot, path: '/cura-ai', isAi: true },
+    { label: t('medicines'), icon: Pill, path: '/medicines' },
+    { label: t('profile'), icon: User, path: '/profile' },
   ];
 
   return (
